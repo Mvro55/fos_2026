@@ -47,10 +47,7 @@ void sleep(struct Channel *chan, struct kspinlock* lk)
 	if (!holding_kspinlock(lk))
 		panic("sleep: lock \"%s\" is not held by this CPU", lk->name);
 
-	// To avoid a missed wake-up, qlock MUST be acquired BEFORE releasing lk:
-	// once we hold qlock, no wakeup (which needs qlock) can scan the channel
-	// until we're already in its queue and fully blocked.
-	// If lk IS the qlock itself, it's already held => skip the swap.
+
 	bool lk_is_qlock = (lk == &ProcessQueues.qlock);
 	if (!lk_is_qlock)
 	{
@@ -58,23 +55,23 @@ void sleep(struct Channel *chan, struct kspinlock* lk)
 		release_kspinlock(lk);
 	}
 
-	// Block the current process on the channel
+
 	p->env_status = ENV_BLOCKED;
 	enqueue(&(chan->queue), p);
 
-	// Switch to the scheduler (needs: qlock held ONLY, ncli == 1).
-	// We come back here only after a wakeup moved us to ready & the scheduler picked us.
+
 	sched();
 
-	// Reacquire the original lock (the scheduler hands qlock over to us)
+
 	if (!lk_is_qlock)
 	{
 		release_kspinlock(&ProcessQueues.qlock);
 		acquire_kspinlock(lk);
 	}
+	//panic("sleep() is not implemented yet...!!");
 }
 
-//==================================================
+///==================================================
 // 3) WAKEUP ONE BLOCKED PROCESS ON A GIVEN CHANNEL:
 //==================================================
 // Wake up ONE process sleeping on chan.
@@ -84,8 +81,7 @@ void sleep(struct Channel *chan, struct kspinlock* lk)
 void wakeup_one(struct Channel *chan)
 {
 	//TODO: [PROJECT'26.GM#4] BLOCKING - [14] Channel wakeup_one
-	// Callers (ISRs, release_sleeplock, tests) usually do NOT hold qlock,
-	// so take it only if it isn't already held by this CPU.
+
 	bool qlock_already_held = holding_kspinlock(&ProcessQueues.qlock);
 	if (!qlock_already_held)
 		acquire_kspinlock(&ProcessQueues.qlock);
@@ -96,6 +92,7 @@ void wakeup_one(struct Channel *chan)
 	}
 	if (!qlock_already_held)
 		release_kspinlock(&ProcessQueues.qlock);
+	//panic("wakeup_one() is not implemented yet...!!");
 }
 
 //====================================================
@@ -118,5 +115,7 @@ void wakeup_all(struct Channel *chan)
 	}
 	if (!qlock_already_held)
 		release_kspinlock(&ProcessQueues.qlock);
+	//panic("wakeup_all() is not implemented yet...!!");
 }
+
 

@@ -48,8 +48,7 @@ void acquire_sleeplock(struct sleeplock *lk)
 	//TODO: [PROJECT'26.GM#4] BLOCKING - [16] SleepLock acquire_sleeplock
 	acquire_kspinlock(&(lk->lk));
 	{
-		// "while" (not "if"): release wakes ALL waiters, but only one can take
-		// the lock; the others must re-check and go back to sleep.
+
 		while (lk->locked)
 		{
 			sleep(&(lk->chan), &(lk->lk));	// releases lk->lk while asleep, reacquires on wakeup
@@ -59,6 +58,7 @@ void acquire_sleeplock(struct sleeplock *lk)
 		lk->pid = (p != NULL) ? p->env_id : 0;
 	}
 	release_kspinlock(&(lk->lk));
+	//panic("acquire_sleeplock() is not implemented yet...!!");
 }
 
 void release_sleeplock(struct sleeplock *lk)
@@ -71,6 +71,8 @@ void release_sleeplock(struct sleeplock *lk)
 		wakeup_all(&(lk->chan));
 	}
 	release_kspinlock(&(lk->lk));
+	//	panic("release_sleeplock() is not implemented yet...!!");
+
 }
 
 

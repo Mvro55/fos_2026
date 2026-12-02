@@ -36507,8 +36507,7 @@ f011305c:	50                   	push   %eax
 f011305d:	e8 4a fc ff ff       	call   f0112cac <acquire_kspinlock>
 f0113062:	83 c4 10             	add    $0x10,%esp
 	{
-		// "while" (not "if"): release wakes ALL waiters, but only one can take
-		// the lock; the others must re-check and go back to sleep.
+
 		while (lk->locked)
 f0113065:	eb 19                	jmp    f0113080 <acquire_sleeplock+0x33>
 		{
@@ -36522,11 +36521,11 @@ f0113076:	52                   	push   %edx
 f0113077:	50                   	push   %eax
 f0113078:	e8 cf 00 00 00       	call   f011314c <sleep>
 f011307d:	83 c4 10             	add    $0x10,%esp
+{
 	//TODO: [PROJECT'26.GM#4] BLOCKING - [16] SleepLock acquire_sleeplock
 	acquire_kspinlock(&(lk->lk));
 	{
-		// "while" (not "if"): release wakes ALL waiters, but only one can take
-		// the lock; the others must re-check and go back to sleep.
+
 		while (lk->locked)
 f0113080:	8b 45 08             	mov    0x8(%ebp),%eax
 f0113083:	8b 00                	mov    (%eax),%eax
@@ -36558,6 +36557,7 @@ f01130bb:	83 ec 0c             	sub    $0xc,%esp
 f01130be:	50                   	push   %eax
 f01130bf:	e8 8c fc ff ff       	call   f0112d50 <release_kspinlock>
 f01130c4:	83 c4 10             	add    $0x10,%esp
+	//panic("acquire_sleeplock() is not implemented yet...!!");
 }
 f01130c7:	90                   	nop
 f01130c8:	c9                   	leave  
@@ -36601,6 +36601,8 @@ f0113110:	83 ec 0c             	sub    $0xc,%esp
 f0113113:	50                   	push   %eax
 f0113114:	e8 37 fc ff ff       	call   f0112d50 <release_kspinlock>
 f0113119:	83 c4 10             	add    $0x10,%esp
+	//	panic("release_sleeplock() is not implemented yet...!!");
+
 }
 f011311c:	90                   	nop
 f011311d:	c9                   	leave  
@@ -36683,10 +36685,7 @@ f01131ac:	6a 30                	push   $0x30
 f01131ae:	68 3f bc 13 f0       	push   $0xf013bc3f
 f01131b3:	e8 7f de fe ff       	call   f0101037 <_panic>
 
-	// To avoid a missed wake-up, qlock MUST be acquired BEFORE releasing lk:
-	// once we hold qlock, no wakeup (which needs qlock) can scan the channel
-	// until we're already in its queue and fully blocked.
-	// If lk IS the qlock itself, it's already held => skip the swap.
+
 	bool lk_is_qlock = (lk == &ProcessQueues.qlock);
 f01131b8:	81 7d 0c 80 9e b7 f3 	cmpl   $0xf3b79e80,0xc(%ebp)
 f01131bf:	0f 94 c0             	sete   %al
@@ -36708,7 +36707,7 @@ f01131e4:	e8 67 fb ff ff       	call   f0112d50 <release_kspinlock>
 f01131e9:	83 c4 10             	add    $0x10,%esp
 	}
 
-	// Block the current process on the channel
+
 	p->env_status = ENV_BLOCKED;
 f01131ec:	8b 45 f4             	mov    -0xc(%ebp),%eax
 f01131ef:	c7 40 08 03 00 00 00 	movl   $0x3,0x8(%eax)
@@ -36720,12 +36719,11 @@ f01131ff:	50                   	push   %eax
 f0113200:	e8 0e 30 ff ff       	call   f0106213 <enqueue>
 f0113205:	83 c4 10             	add    $0x10,%esp
 
-	// Switch to the scheduler (needs: qlock held ONLY, ncli == 1).
-	// We come back here only after a wakeup moved us to ready & the scheduler picked us.
+
 	sched();
 f0113208:	e8 b1 b0 ff ff       	call   f010e2be <sched>
 
-	// Reacquire the original lock (the scheduler hands qlock over to us)
+
 	if (!lk_is_qlock)
 f011320d:	83 7d f0 00          	cmpl   $0x0,-0x10(%ebp)
 f0113211:	75 1e                	jne    f0113231 <sleep+0xe5>
@@ -36741,6 +36739,7 @@ f0113226:	ff 75 0c             	pushl  0xc(%ebp)
 f0113229:	e8 7e fa ff ff       	call   f0112cac <acquire_kspinlock>
 f011322e:	83 c4 10             	add    $0x10,%esp
 	}
+	//panic("sleep() is not implemented yet...!!");
 }
 f0113231:	90                   	nop
 f0113232:	c9                   	leave  
@@ -36757,8 +36756,7 @@ f0113234:	55                   	push   %ebp
 f0113235:	89 e5                	mov    %esp,%ebp
 f0113237:	83 ec 18             	sub    $0x18,%esp
 	//TODO: [PROJECT'26.GM#4] BLOCKING - [14] Channel wakeup_one
-	// Callers (ISRs, release_sleeplock, tests) usually do NOT hold qlock,
-	// so take it only if it isn't already held by this CPU.
+
 	bool qlock_already_held = holding_kspinlock(&ProcessQueues.qlock);
 f011323a:	83 ec 0c             	sub    $0xc,%esp
 f011323d:	68 80 9e b7 f3       	push   $0xf3b79e80
@@ -36798,6 +36796,7 @@ f011328f:	83 ec 0c             	sub    $0xc,%esp
 f0113292:	68 80 9e b7 f3       	push   $0xf3b79e80
 f0113297:	e8 b4 fa ff ff       	call   f0112d50 <release_kspinlock>
 f011329c:	83 c4 10             	add    $0x10,%esp
+	//panic("wakeup_one() is not implemented yet...!!");
 }
 f011329f:	90                   	nop
 f01132a0:	c9                   	leave  
@@ -36861,6 +36860,7 @@ f01132ff:	83 ec 0c             	sub    $0xc,%esp
 f0113302:	68 80 9e b7 f3       	push   $0xf3b79e80
 f0113307:	e8 44 fa ff ff       	call   f0112d50 <release_kspinlock>
 f011330c:	83 c4 10             	add    $0x10,%esp
+	//panic("wakeup_all() is not implemented yet...!!");
 }
 f011330f:	90                   	nop
 f0113310:	c9                   	leave  
