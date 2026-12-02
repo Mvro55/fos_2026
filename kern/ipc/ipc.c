@@ -277,6 +277,8 @@ int sys_ipc_receive(uint32 srcMailboxHandle, struct Message *msg)
 	if (kmsg->type == MSG_DATA)
 	{
 		memcpy(msg->data, kmsg->data, kmsg->length);
+		if (kmsg->length < MSG_MAX_SIZE)
+			msg->data[kmsg->length] = 0;
 		msg->length = kmsg->length;
 	}
 	else
