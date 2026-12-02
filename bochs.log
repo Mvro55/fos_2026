@@ -1,1 +1,2 @@
-01186690000p[WINGUI] >>PANIC<< POWER button turned off.
+01147110000p[WINGUI] >>PANIC<< POWER button turned off.
+rd drive image file './obj/kern/bochs.img'
