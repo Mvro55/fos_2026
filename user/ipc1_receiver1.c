@@ -25,6 +25,7 @@ void _main(void)
 	do
 	{
 		msg1.receiverID = envID;
+		memset(msg1.data, 0, MSG_MAX_SIZE);
 		msg1.length = MSG_MAX_SIZE;
 		{
 			ret = ipc_receive(0, &msg1);
@@ -37,7 +38,7 @@ void _main(void)
 			expected += msg1.senderID;
 		}
 		//delay for a while (make receiver slower than senders)
-		env_sleep(2000);
+		env_sleep(200);
 
 	} while (msg1.type != MSG_NULL);
 

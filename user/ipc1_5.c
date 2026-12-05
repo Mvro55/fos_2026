@@ -60,6 +60,7 @@ void _main(void)
 	cprintf_colored(TEXT_cyan, "%~\n4. Send a NULL message to the receiver\n") ;
 	struct Message msg2 ;
 	msg2.type = MSG_NULL ;
+	msg2.length = 0;
 	msg2.senderID = envID;
 	msg2.receiverID = envIdReceiver;
 	{

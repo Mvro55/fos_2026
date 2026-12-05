@@ -20,6 +20,7 @@ void _main(void)
 	//Receive the receiverID from the master program
 	struct Message msg1;
 	msg1.receiverID = envID;
+	memset(msg1.data, 0, MSG_MAX_SIZE);
 	msg1.length = MSG_MAX_SIZE;
 	{
 		ret = ipc_receive(0, &msg1);
