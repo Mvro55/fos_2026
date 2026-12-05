@@ -35,7 +35,7 @@ int ipc_send(uint32 destMailboxHandle, struct Message *msg)
 	//Your code is here
 	//Comment the following line
 	//panic("ipc_send() is not implemented yet...!!");
-	if (msg == NULL || (msg->type == MSG_DATA && msg->length > MSG_MAX_SIZE) || msg->senderID != myEnv->env_id)
+	if (msg == NULL || msg->length > MSG_MAX_SIZE || msg->senderID != myEnv->env_id)
 		return E_MB_OPER_FAILED;
 	int ret = sys_ipc_send(destMailboxHandle, msg);
 	if (ret < 0)
