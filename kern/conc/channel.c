@@ -1,0 +1,116 @@
+//channel.c
+#include "channel.h"
+#include <kern/proc/user_environment.h>
+#include <kern/cpu/sched.h>
+#include <kern/cpu/cpu.h>
+#include <inc/string.h>
+#include <inc/disk.h>
+
+/************************************************************************************/
+//==================================================================================//
+//============================== GIVEN FUNCTIONS ===================================//
+//==================================================================================//
+//TODO: [PROJECT'26.GM#4] BLOCKING - [0] GIVEN FUNCTIONS
+//===============================
+// 1) INITIALIZE THE CHANNEL:
+//===============================
+// initialize its lock & queue
+void init_channel(struct Channel *chan, char *name)
+{
+	strcpy(chan->name, name);
+	init_queue(&(chan->queue));
+}
+/************************************************************************************/
+
+//=====================================================================================//
+//============================== REQUIRED FUNCTIONS ===================================//
+//=====================================================================================//
+//===============================
+// 2) SLEEP ON A GIVEN CHANNEL:
+//===============================
+// Atomically release lock and sleep on chan.
+// Reacquires lock when awakened.
+// Ref: xv6-x86 OS code
+void sleep(struct Channel *chan, struct kspinlock* lk)
+{
+	//TODO: [PROJECT'26.GM#4] BLOCKING - [13] Channel sleep
+	struct Env *p = get_cpu_proc();
+	if (p == NULL)
+		panic("sleep: no running process to block");
+	if (lk == NULL)
+		panic("sleep: no lock");
+	if (!holding_kspinlock(lk))
+		panic("sleep: lock \"%s\" is not held by this CPU", lk->name);
+
+
+	bool lk_is_qlock = (lk == &ProcessQueues.qlock);
+	if (!lk_is_qlock)
+	{
+		acquire_kspinlock(&ProcessQueues.qlock);
+		release_kspinlock(lk);
+	}
+
+
+	p->env_status = ENV_BLOCKED;
+	enqueue(&(chan->queue), p);
+
+
+	sched();
+
+
+	if (!lk_is_qlock)
+	{
+		release_kspinlock(&ProcessQueues.qlock);
+		acquire_kspinlock(lk);
+	}
+	//panic("sleep() is not implemented yet...!!");
+}
+
+///==================================================
+// 3) WAKEUP ONE BLOCKED PROCESS ON A GIVEN CHANNEL:
+//==================================================
+// Wake up ONE process sleeping on chan.
+// The qlock must be held.
+// Ref: xv6-x86 OS code
+// chan MUST be of type "struct Env_Queue" to hold the blocked processes
+void wakeup_one(struct Channel *chan)
+{
+	//TODO: [PROJECT'26.GM#4] BLOCKING - [14] Channel wakeup_one
+
+	bool qlock_already_held = holding_kspinlock(&ProcessQueues.qlock);
+	if (!qlock_already_held)
+		acquire_kspinlock(&ProcessQueues.qlock);
+	{
+		struct Env *e = dequeue(&(chan->queue));
+		if (e != NULL)
+			sched_insert_ready(e);	// sets ENV_READY & inserts in the proper ready queue
+	}
+	if (!qlock_already_held)
+		release_kspinlock(&ProcessQueues.qlock);
+	//panic("wakeup_one() is not implemented yet...!!");
+}
+
+//====================================================
+// 4) WAKEUP ALL BLOCKED PROCESSES ON A GIVEN CHANNEL:
+//====================================================
+// Wake up all processes sleeping on chan.
+// The queues lock must be held.
+// Ref: xv6-x86 OS code
+// chan MUST be of type "struct Env_Queue" to hold the blocked processes
+void wakeup_all(struct Channel *chan)
+{
+	//TODO: [PROJECT'26.GM#4] BLOCKING - [15] Channel wakeup_all
+	bool qlock_already_held = holding_kspinlock(&ProcessQueues.qlock);
+	if (!qlock_already_held)
+		acquire_kspinlock(&ProcessQueues.qlock);
+	{
+		struct Env *e;
+		while ((e = dequeue(&(chan->queue))) != NULL)
+			sched_insert_ready(e);
+	}
+	if (!qlock_already_held)
+		release_kspinlock(&ProcessQueues.qlock);
+	//panic("wakeup_all() is not implemented yet...!!");
+}
+
+
